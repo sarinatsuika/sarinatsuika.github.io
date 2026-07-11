@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星际前沿 · 深空资讯站</title>
+    <style>
+        :root {
+            --nasa-blue: #0b3d91;
+            --nasa-red: #fc3d21;
+            --bg-deep: #0a0b10;
+            --card-bg: rgba(18, 22, 38, 0.75);
+            --text-primary: #e0e7ff;
+            --text-secondary: #a5b4fc;
+            --border-glow: rgba(99, 102, 241, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 星空画布 */
+        #starCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* 主内容区 */
+        .main-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 5rem;
+        }
+
+        /* ---- 头部导航 ---- */
+        .nasa-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            margin-bottom: 2.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #ffffff, #0b3d91);
+            box-shadow: 0 0 15px rgba(0, 160, 255, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .site-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: linear-gradient(180deg, #fff 0%, #b0c7ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #b9c2e0;
+        }
+
+        .nav-links span {
+            cursor: pointer;
+            transition: 0.3s;
+            padding: 0.3rem 0;
+            border-bottom: 2px solid transparent;
+        }
+
+        .nav-links span:hover {
+            color: white;
+            border-bottom-color: var(--nasa-red);
+        }
+
+        /* ---- 英雄区域 ---- */
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 2.8rem);
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 0.8rem;
+            text-shadow: 0 0 25px rgba(0, 160, 255, 0.5);
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: #9ca3e0;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ---- 任务卡片/资讯卡片 ---- */
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #cbd5ff;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .news-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .news-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 1.6rem 2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .news-card:hover {
+            border-color: var(--border-glow);
+            box-shadow: 0 12px 35px rgba(79, 70, 229, 0.25);
+            transform: translateY(-3px);
+        }
+
+        .news-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .news-date {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 0.2rem 0.8rem;
+            border-radius: 20px;
+        }
+
+        .news-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin: 0.3rem 0;
+            line-height: 1.3;
+        }
+
+        .news-excerpt {
+            color: #b0bee0;
+            font-size: 0.95rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .news-full-content {
+            color: #ccd6f0;
+            font-size: 0.95rem;
+            margin-top: 0.5rem;
+            white-space: pre-wrap;
+            line-height: 1.7;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 0.8rem;
+        }
+
+        .delete-btn {
+            background: none;
+            border: 1px solid rgba(252, 61, 33, 0.5);
+            color: #fc3d21;
+            padding: 0.2rem 0.9rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.7rem;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            transition: 0.3s;
+            align-self: flex-end;
+            background: rgba(252, 61, 33, 0.1);
+        }
+
+        .delete-btn:hover {
+            background: #fc3d21;
+            color: white;
+            border-color: #fc3d21;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6b7280;
+            font-style: italic;
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        /* ---- 发布按钮 ---- */
+        .fab {
+            position: fixed;
+            bottom: 2.5rem;
+            right: 2.5rem;
+            width: 58px;
+            height: 58px;
+            background: var(--nasa-red);
+            border: none;
+            border-radius: 50%;
+            font-size: 2rem;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 8px 28px rgba(252, 61, 33, 0.5);
+            z-index: 10;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .fab:hover {
+            transform: scale(1.1);
+            background: #ff5a3c;
+        }
+
+        /* ---- 模态框(发布表单) ---- */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.3s;
+        }
+
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal {
+            background: #12172e;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 550px;
+            width: 100%;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .modal h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: #fff;
+        }
+
+        .modal input,
+        .modal textarea {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background: #0a0d1a;
+            border: 1px solid #2e3650;
+            border-radius: 12px;
+            color: white;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: 0.2s;
+        }
+
+        .modal input:focus,
+        .modal textarea:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+        }
+
+        .modal textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 0.7rem 1.8rem;
+            border-radius: 50px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        .btn-primary {
+            background: #0b3d91;
+            color: white;
+            box-shadow: 0 4px 15px rgba(11, 61, 145, 0.6);
+        }
+
+        .btn-primary:hover {
+            background: #1550b5;
+        }
+
+        .btn-cancel {
+            background: transparent;
+            border: 1px solid #4b5563;
+            color: #ccc;
+        }
+
+        .btn-cancel:hover {
+            background: #1f2937;
+            color: white;
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .nasa-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .nav-links {
+                gap: 1rem;
+                flex-wrap: wrap;
+            }
+            .news-card {
+                padding: 1.2rem;
+            }
+            .fab {
+                width: 50px;
+                height: 50px;
+                font-size: 1.8rem;
+                bottom: 1.5rem;
+                right: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 动态星空背景 -->
+    <canvas id="starCanvas"></canvas>
+
+    <!-- 主布局 -->
+    <div class="main-container">
+        <!-- 头部 -->
+        <header class="nasa-header">
+            <div class="logo-area">
+                <div class="logo-icon">🛰️</div>
+                <div class="site-title">STELLAR DISPATCH</div>
+            </div>
+            <div class="nav-links">
+                <span>任务</span>
+                <span>发现</span>
+                <span>关于</span>
+            </div>
+        </header>
+
+        <!-- 英雄区 -->
+        <div class="hero">
+            <h1> 深空前沿简报</h1>
+            <p>探索宇宙未知，追踪星际科学最新动态。本站为个人创意资讯平台。</p>
+        </div>
+
+        <!-- 资讯列表区域 -->
+        <div class="section-title">
+            <span> 最新任务日志</span>
+        </div>
+        <div id="newsContainer" class="news-grid">
+            <!-- 动态生成的新闻卡片会插入这里 -->
+        </div>
+    </div>
+
+    <!-- 发布按钮 (FAB) -->
+    <button id="openModalBtn" class="fab" title="发布新资讯">＋</button>
+
+    <!-- 发布表单模态框 -->
+    <div id="modalOverlay" class="modal-overlay">
+        <div class="modal">
+            <h3> 发布星际资讯</h3>
+            <input type="text" id="newsTitle" placeholder="资讯标题 (例如：发现系外行星大气信号)">
+            <input type="text" id="newsDate" placeholder="日期 (例如：2026-07-11)">
+            <textarea id="newsExcerpt" placeholder="简短摘要 (显示在卡片上)"></textarea>
+            <textarea id="newsContent" placeholder="完整内容 (支持换行)"></textarea>
+            <div class="modal-actions">
+                <button id="cancelBtn" class="btn btn-cancel">取消</button>
+                <button id="publishBtn" class="btn btn-primary">发射 </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- 星空背景绘制 ----------
+            const canvas = document.getElementById('starCanvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let stars = [];
+
+            function initStars() {
+                stars = [];
+                const starCount = 250;
+                for (let i = 0; i < starCount; i++) {
+                    stars.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        radius: Math.random() * 2.2 + 0.8,
+                        brightness: Math.random() * 0.7 + 0.3,
+                        speed: Math.random() * 0.04 + 0.01
+                    });
+                }
+            }
+
+            function resizeCanvas() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+                initStars();
+            }
+
+            function drawStars() {
+                ctx.clearRect(0, 0, width, height);
+                ctx.fillStyle = '#ffffff';
+                stars.forEach(star => {
+                    // 星星微微闪烁效果
+                    const alpha = star.brightness + Math.sin(Date.now() * star.speed) * 0.15;
+                    ctx.globalAlpha = Math.max(0.2, Math.min(1, alpha));
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // 绘制几条微弱的星云光带
+                ctx.globalAlpha = 0.04;
+                for (let i = 0; i < 3; i++) {
+                    ctx.beginPath();
+                    ctx.ellipse(
+                        width * (0.3 + i * 0.25),
+                        height * 0.5,
+                        width * 0.7,
+                        height * 0.3,
+                        0,
+                        0,
+                        Math.PI * 2
+                    );
+                    ctx.fillStyle = i === 0 ? '#4f46e5' : '#06b6d4';
+                    ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+                requestAnimationFrame(drawStars);
+            }
+
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+            drawStars();
+
+            // ---------- 资讯数据管理 (localStorage) ----------
+            const STORAGE_KEY = 'stellar_news_articles';
+            let articles = [];
+
+            function loadArticles() {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored) {
+                    try {
+                        articles = JSON.parse(stored);
+                    } catch (e) {
+                        articles = [];
+                    }
+                } else {
+                    // 预设几条示例资讯，方便首次展示
+                    articles = [{
+                        id: Date.now().toString() + '_1',
+                        title: '詹姆斯·韦伯望远镜捕捉到系外行星大气层水蒸气迹象',
+                        date: '2026-07-10',
+                        excerpt: '通过对WASP-96 b的详细光谱分析，科学家确认了水蒸气和云层存在的证据。',
+                        content: '这是人类首次在系外行星大气中明确检测到水分子特征。该发现为寻找宜居世界提供了新的方向。数据表明行星大气中存在钠、钾以及水蒸气，云层结构复杂。'
+                    }, {
+                        id: Date.now().toString() + '_2',
+                        title: '阿尔忒弥斯计划新进展：月球轨道空间站完成关键测试',
+                        date: '2026-07-08',
+                        excerpt: '“门户”空间站的推进模块成功通过热真空测试，为2027年载人任务铺平道路。',
+                        content: 'NASA与合作伙伴在欧洲完成了为期三个月的模拟测试，验证了模块在极端温度下的性能。工程师对电力系统和推进器进行了全面检查，结果符合预期。'
+                    }];
+                    saveArticles();
+                }
+            }
+
+            function saveArticles() {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(articles));
+            }
+
+            function addArticle(title, date, excerpt, content) {
+                const newArticle = {
+                    id: Date.now().toString(),
+                    title: title.trim(),
+                    date: date.trim() || new Date().toISOString().split('T')[0],
+                    excerpt: excerpt.trim(),
+                    content: content.trim()
+                };
+                articles.unshift(newArticle); // 最新发布放在最前面
+                saveArticles();
+                renderArticles();
+            }
+
+            function deleteArticle(id) {
+                articles = articles.filter(article => article.id !== id);
+                saveArticles();
+                renderArticles();
+            }
+
+            // ---------- 渲染资讯卡片 ----------
+            const newsContainer = document.getElementById('newsContainer');
+
+            function renderArticles() {
+                if (!newsContainer) return;
+                if (articles.length === 0) {
+                    newsContainer.innerHTML = `<div class="empty-state">🛰️ 暂无任务日志，点击右下角“＋”发布第一条星际资讯。</div>`;
+                    return;
+                }
+
+                newsContainer.innerHTML = articles.map(article => `
+                    <div class="news-card" data-id="${article.id}">
+                        <div class="news-meta">
+                            <span> 任务更新</span>
+                            <span class="news-date">${escapeHTML(article.date)}</span>
+                        </div>
+                        <div class="news-title">${escapeHTML(article.title)}</div>
+                        <div class="news-excerpt">${escapeHTML(article.excerpt)}</div>
+                        ${article.content ? `<div class="news-full-content">${escapeHTML(article.content)}</div>` : ''}
+                        <button class="delete-btn" onclick="window.stellarDelete('${article.id}')">✕ 移除日志</button>
+                    </div>
+                `).join('');
+            }
+
+            function escapeHTML(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            // 暴露删除函数到全局作用域
+            window.stellarDelete = function(id) {
+                if (confirm('确认删除这条资讯吗？')) {
+                    deleteArticle(id);
+                }
+            };
+
+            // ---------- 模态框控制 ----------
+            const modalOverlay = document.getElementById('modalOverlay');
+            const openBtn = document.getElementById('openModalBtn');
+            const cancelBtn = document.getElementById('cancelBtn');
+            const publishBtn = document.getElementById('publishBtn');
+            const titleInput = document.getElementById('newsTitle');
+            const dateInput = document.getElementById('newsDate');
+            const excerptInput = document.getElementById('newsExcerpt');
+            const contentInput = document.getElementById('newsContent');
+
+            function openModal() {
+                modalOverlay.classList.add('active');
+                // 自动填入当天日期
+                if (!dateInput.value) {
+                    dateInput.value = new Date().toISOString().split('T')[0];
+                }
+                titleInput.focus();
+            }
+
+            function closeModal() {
+                modalOverlay.classList.remove('active');
+                // 清空表单
+                titleInput.value = '';
+                dateInput.value = '';
+                excerptInput.value = '';
+                contentInput.value = '';
+            }
+
+            function handlePublish() {
+                const title = titleInput.value.trim();
+                const date = dateInput.value.trim();
+                const excerpt = excerptInput.value.trim();
+                const content = contentInput.value.trim();
+
+                if (!title) {
+                    alert('请输入资讯标题');
+                    titleInput.focus();
+                    return;
+                }
+                if (!excerpt) {
+                    alert('请输入简短摘要');
+                    excerptInput.focus();
+                    return;
+                }
+
+                addArticle(title, date, excerpt, content);
+                closeModal();
+            }
+
+            openBtn.addEventListener('click', openModal);
+            cancelBtn.addEventListener('click', closeModal);
+            publishBtn.addEventListener('click', handlePublish);
+
+            // 点击遮罩层关闭
+            modalOverlay.addEventListener('click', function(e) {
+                if (e.target === modalOverlay) {
+                    closeModal();
+                }
+            });
+
+            // ESC 关闭
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && modalOverlay.classList.contains('active')) {
+                    closeModal();
+                }
+            });
+
+            // 初始化加载并渲染
+            loadArticles();
+            renderArticles();
+        })();
+    </script>
+</body>
+</html>
+
